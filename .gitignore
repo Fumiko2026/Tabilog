@@ -1,0 +1,33 @@
+# 秘密情報(絶対にコミットしない)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 依存パッケージ・ビルド成果物
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# OS・エディタ
+.DS_Store
+.idea/
+.vscode/
+
+# ログ
+*.log
+npm-debug.log*
+
+# Claude Code のローカル設定
+.claude/settings.local.json
