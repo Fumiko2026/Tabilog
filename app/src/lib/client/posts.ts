@@ -28,7 +28,7 @@ export class ApiError extends Error {
   }
 }
 
-async function toError(response: Response): Promise<ApiError> {
+export async function toError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => ({}))) as {
     error?: { message?: string; fields?: Record<string, string> };
   };

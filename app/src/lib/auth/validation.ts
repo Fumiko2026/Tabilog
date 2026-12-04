@@ -5,7 +5,7 @@ import { z } from "zod";
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
 // ニックネームの長さは「見た目の文字数」で数える(絵文字などを2文字と数えない)
-const nickname = z
+export const nicknameSchema = z
   .string()
   .trim()
   .refine((value) => {
@@ -20,7 +20,7 @@ const newPassword = z
   .regex(/[A-Za-z]/, "パスワードには英字を含めてください")
   .regex(/[0-9]/, "パスワードには数字を含めてください");
 
-export const registerSchema = z.object({ email, password: newPassword, nickname });
+export const registerSchema = z.object({ email, password: newPassword, nickname: nicknameSchema });
 
 // ログインでは、パスワードの強さは確認しない(昔の弱い設定でも、入れるように)。
 // ただし、極端に長い入力は、ハッシュ計算の負荷になるので拒否する

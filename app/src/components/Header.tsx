@@ -120,6 +120,22 @@ function UserMenu({ user }: { user: PublicUser }) {
         >
           <p className="truncate px-3 py-2 font-serif text-base text-ink">{user.nickname}</p>
           <div className="my-1 h-px bg-line" />
+          <Link
+            href={`/users/${user.id}`}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex min-h-11 w-full items-center rounded-xl px-3 text-sm text-ink hover:bg-brand-50"
+          >
+            マイページ
+          </Link>
+          <Link
+            href="/settings/profile"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex min-h-11 w-full items-center rounded-xl px-3 text-sm text-ink hover:bg-brand-50"
+          >
+            プロフィールを編集
+          </Link>
           <button
             type="button"
             role="menuitem"
