@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 
 // 工程5の動作確認用ページ(本番のタイムラインに置き換える)。
 // DBは、リクエストが来たときに読む(ビルド時には読まない)。
 async function RegionList() {
   await connection();
-  const regions = await prisma.region.findMany({
+  const regions = await getPrisma().region.findMany({
     orderBy: { id: "asc" },
     include: { _count: { select: { prefectures: true } } },
   });

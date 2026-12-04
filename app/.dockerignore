@@ -1,0 +1,12 @@
+# イメージに入れないもの(秘密情報と、不要な大きいファイル)
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+src/generated
+npm-debug.log*
+Dockerfile
+.dockerignore
+README.md
