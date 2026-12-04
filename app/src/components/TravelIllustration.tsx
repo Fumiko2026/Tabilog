@@ -1,93 +1,133 @@
-/** 遠くの富士山、おだやかな海、丘の上の白い家をイメージした、旅のイラスト(コードで描いたSVG) */
+/** 空港のガラス張りのターミナルへ、スーツケースを引いて向かう旅人たちのイラスト(コードで描いたSVG) */
+function Traveler({
+  x,
+  y,
+  scale,
+  coat,
+  suitcase,
+}: {
+  x: number;
+  y: number;
+  scale: number;
+  coat: string;
+  suitcase: string;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      {/* 影 */}
+      <ellipse cx="-8" cy="1" rx="30" ry="3.5" fill="#6b5a5f" opacity="0.18" />
+      {/* スーツケースと持ち手 */}
+      <line x1="-10" y1="-52" x2="-27" y2="-33" stroke="#5a4f55" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="-37" y="-33" width="20" height="29" rx="3.5" fill={suitcase} />
+      <line x1="-27" y1="-33" x2="-27" y2="-4" stroke="#ffffff" strokeWidth="1" opacity="0.5" />
+      <circle cx="-32" cy="-2" r="1.8" fill="#4a4150" />
+      <circle cx="-22" cy="-2" r="1.8" fill="#4a4150" />
+      {/* 脚 */}
+      <rect x="-6" y="-38" width="4.6" height="37" rx="2" fill="#4a4150" />
+      <rect x="1.4" y="-38" width="4.6" height="37" rx="2" fill="#4a4150" />
+      {/* コート */}
+      <path d="M-9 -77 Q0 -84 9 -77 L12 -36 L-12 -36 Z" fill={coat} />
+      {/* 頭と髪 */}
+      <circle cx="0" cy="-87" r="6.5" fill="#f0d5c8" />
+      <path d="M-6.8 -88 Q-6 -96 1 -95 Q7.5 -94 6.8 -86 Q4 -91 -1 -90 Q-4 -90 -6.8 -88 Z" fill="#5b4a4f" />
+    </g>
+  );
+}
+
 export function TravelIllustration({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 480 240"
       role="img"
-      aria-label="海の向こうに富士山が見える、丘の上の白い家のイラスト"
+      aria-label="スーツケースを引いて、空港のターミナルへ向かう旅人たちのイラスト"
       className={className}
       preserveAspectRatio="xMidYMid slice"
     >
       <defs>
         <linearGradient id="tabilog-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f2d6d6" />
-          <stop offset="0.6" stopColor="#f9e8de" />
-          <stop offset="1" stopColor="#fdf4e8" />
+          <stop offset="0" stopColor="#efd3d6" />
+          <stop offset="0.6" stopColor="#f8e6dd" />
+          <stop offset="1" stopColor="#fdf3e6" />
         </linearGradient>
-        <linearGradient id="tabilog-sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#b9cfd3" />
-          <stop offset="1" stopColor="#8fb0b8" />
+        <linearGradient id="tabilog-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c9d8dc" />
+          <stop offset="1" stopColor="#e6dcd6" />
         </linearGradient>
-        <linearGradient id="tabilog-fuji" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#a99bb0" />
-          <stop offset="1" stopColor="#cdbfc9" />
+        <linearGradient id="tabilog-floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ece1d9" />
+          <stop offset="1" stopColor="#dccfc6" />
         </linearGradient>
+        <radialGradient id="tabilog-glow" cx="0.5" cy="1" r="0.9">
+          <stop offset="0" stopColor="#fbe7bd" />
+          <stop offset="1" stopColor="#f3d6b0" />
+        </radialGradient>
       </defs>
 
       {/* 空 */}
       <rect width="480" height="240" fill="url(#tabilog-sky)" />
-
-      {/* 夕日とやわらかな雲 */}
-      <circle cx="150" cy="92" r="30" fill="#f0c6bf" opacity="0.6" />
-      <circle cx="150" cy="92" r="19" fill="#f5d3cb" opacity="0.9" />
+      <circle cx="120" cy="104" r="28" fill="#f3cfc8" opacity="0.55" />
       <g fill="#ffffff" opacity="0.75">
-        <ellipse cx="70" cy="50" rx="44" ry="6" />
-        <ellipse cx="98" cy="42" rx="24" ry="5" />
-        <ellipse cx="300" cy="36" rx="38" ry="5" />
+        <ellipse cx="60" cy="40" rx="42" ry="6" />
+        <ellipse cx="88" cy="32" rx="22" ry="5" />
+        <ellipse cx="170" cy="76" rx="34" ry="5" />
       </g>
 
-      {/* 遠くの富士山 */}
-      <path d="M170 150 L246 70 Q272 52 298 70 L378 150 Z" fill="url(#tabilog-fuji)" />
-      <path d="M246 70 Q272 52 298 70 L288 80 L278 73 L270 84 L260 75 L252 80 Z" fill="#fbf4f1" />
-
-      {/* 海 */}
-      <rect y="148" width="480" height="92" fill="url(#tabilog-sea)" />
-      {/* 夕日の光の道と波の光 */}
-      <g stroke="#fbeee4" strokeLinecap="round" opacity="0.8">
-        <line x1="128" y1="156" x2="172" y2="156" strokeWidth="2" />
-        <line x1="136" y1="165" x2="164" y2="165" strokeWidth="2" />
-        <line x1="120" y1="174" x2="180" y2="174" strokeWidth="2" />
-        <line x1="40" y1="166" x2="74" y2="166" strokeWidth="1.5" opacity="0.7" />
-        <line x1="230" y1="160" x2="266" y2="160" strokeWidth="1.5" opacity="0.7" />
-        <line x1="20" y1="186" x2="64" y2="186" strokeWidth="1.5" opacity="0.7" />
-      </g>
-
-      {/* 丘 */}
-      <path d="M200 240 C240 204 300 156 372 150 C424 146 456 158 480 166 L480 240 Z" fill="#b6c9b8" />
-      <path d="M0 240 L0 214 Q60 198 130 220 Q168 232 190 240 Z" fill="#8fae98" />
-      <path d="M250 240 C300 214 380 190 480 196 L480 240 Z" fill="#8fae98" />
-
-      {/* 丘の上の白い家 */}
-      <g>
-        {/* 奥の棟 */}
-        <rect x="372" y="124" width="26" height="28" fill="#f1e7e2" />
-        {/* 母屋 */}
-        <rect x="334" y="114" width="42" height="38" fill="#ffffff" />
-        <rect x="334" y="111" width="42" height="4" fill="#f4eae6" />
-        <rect x="372" y="121" width="26" height="3" fill="#ebe0db" />
-        {/* アーチの扉と窓 */}
-        <path d="M346 152 V136 a6 6 0 0 1 12 0 V152 Z" fill="#c98a96" />
-        <rect x="362" y="124" width="8" height="11" rx="4" fill="#9db7bf" />
-        <rect x="379" y="132" width="7" height="10" rx="3.5" fill="#9db7bf" />
-        {/* ブーゲンビリア */}
-        <circle cx="332" cy="130" r="5" fill="#d98fa0" />
-        <circle cx="337" cy="124" r="4" fill="#e3a3b0" />
-        <circle cx="330" cy="138" r="4" fill="#e3a3b0" />
-      </g>
-
-      {/* 糸杉とオリーブの木 */}
-      <ellipse cx="414" cy="132" rx="7" ry="22" fill="#6f8f7a" />
-      <ellipse cx="436" cy="146" rx="12" ry="10" fill="#7f9f88" />
-
-      {/* 丘の上へ続く、金色の道 */}
+      {/* 飛んでいく飛行機と、金色の飛行機雲 */}
       <path
-        d="M40 234 C120 220 220 218 290 190 S346 164 352 154"
+        d="M30 100 C80 88 140 62 214 38"
         fill="none"
         stroke="#c4a574"
-        strokeWidth="2"
-        strokeDasharray="2 7"
+        strokeWidth="1.8"
+        strokeDasharray="2 6"
         strokeLinecap="round"
       />
+      <g transform="translate(224 34) rotate(-24)">
+        <ellipse cx="0" cy="0" rx="15" ry="3.2" fill="#ffffff" />
+        <path d="M-2 0 L-9 -10 L-5 -10 L5 0 Z" fill="#f4eae6" />
+        <path d="M-2 0 L-9 9 L-5 9 L5 0 Z" fill="#e9ddd8" />
+        <path d="M-13 0 L-17 -5 L-14 -5 L-9 0 Z" fill="#c98a96" />
+      </g>
+
+      {/* 空港ターミナル */}
+      <rect x="196" y="76" width="284" height="104" fill="url(#tabilog-glass)" />
+      {/* 窓の縦枠と、ガラスの光 */}
+      <g stroke="#ffffff" strokeWidth="2" opacity="0.85">
+        <line x1="236" y1="76" x2="236" y2="180" />
+        <line x1="276" y1="76" x2="276" y2="180" />
+        <line x1="372" y1="76" x2="372" y2="180" />
+        <line x1="412" y1="76" x2="412" y2="180" />
+        <line x1="452" y1="76" x2="452" y2="180" />
+        <line x1="196" y1="124" x2="480" y2="124" opacity="0.6" />
+      </g>
+      <path d="M330 76 L362 76 L318 180 L286 180 Z" fill="#ffffff" opacity="0.18" />
+      {/* 自動ドアのあかり */}
+      <rect x="298" y="112" width="52" height="68" fill="url(#tabilog-glow)" />
+      <line x1="324" y1="112" x2="324" y2="180" stroke="#ffffff" strokeWidth="2" opacity="0.85" />
+      {/* ひさし */}
+      <rect x="186" y="64" width="294" height="12" rx="2" fill="#fbf7f2" />
+      <rect x="186" y="74" width="294" height="3" fill="#cdbfb6" opacity="0.7" />
+      {/* 看板 */}
+      <rect x="292" y="90" width="64" height="14" rx="7" fill="#9c4a5a" />
+      <circle cx="304" cy="97" r="2.4" fill="#fbf7f2" />
+      <rect x="311" y="95.5" width="36" height="3" rx="1.5" fill="#fbf7f2" opacity="0.9" />
+
+      {/* 地面 */}
+      <rect y="180" width="480" height="60" fill="url(#tabilog-floor)" />
+      <rect y="180" width="480" height="3" fill="#c9bab0" opacity="0.6" />
+      <g stroke="#ffffff" strokeLinecap="round" opacity="0.55">
+        <line x1="20" y1="232" x2="120" y2="232" strokeWidth="2" />
+        <line x1="150" y1="218" x2="250" y2="218" strokeWidth="2" />
+        <line x1="330" y1="200" x2="440" y2="200" strokeWidth="2" />
+      </g>
+
+      {/* 植え込み */}
+      <ellipse cx="462" cy="178" rx="22" ry="9" fill="#8fae98" />
+      <ellipse cx="214" cy="180" rx="16" ry="7" fill="#9db9a4" />
+
+      {/* 旅人たち(ターミナルへ向かう) */}
+      <Traveler x={118} y={216} scale={1.1} coat="#9c4a5a" suitcase="#c4a574" />
+      <Traveler x={196} y={204} scale={0.96} coat="#6f8f7a" suitcase="#e5b3b9" />
+      <Traveler x={264} y={194} scale={0.84} coat="#5a4f63" suitcase="#f6f0ea" />
     </svg>
   );
 }
