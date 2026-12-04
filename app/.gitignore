@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 環境変数の見本はコミットする
+!.env.example
+
+# Prismaが生成するクライアント
+/src/generated/prisma

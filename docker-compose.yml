@@ -1,0 +1,22 @@
+# ローカル開発用のPostgreSQL。起動: cd app && npm run db:up
+services:
+  db:
+    image: postgres:17
+    container_name: tabilog-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:5434:5432"   # 自分のPCからだけ接続できる
+    volumes:
+      - tabilog-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  tabilog-db-data:

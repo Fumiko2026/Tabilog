@@ -1,0 +1,155 @@
+// Tabilog DBスキーマ。設計は docs/db-design.md を参照
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// ユーザー
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @map("password_hash")
+  nickname     String   @unique @db.VarChar(20)
+  bio          String?  @db.VarChar(30)
+  avatarKey    String?  @map("avatar_key")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  refreshTokens RefreshToken[]
+  posts         Post[]
+  likes         Like[]
+  comments      Comment[]
+  following     Follow[]       @relation("Follower")
+  followers     Follow[]       @relation("Followee")
+
+  @@map("users")
+}
+
+/// リフレッシュトークン(ハッシュで保存)
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz()
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz()
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+/// 地方(固定データ)
+model Region {
+  id          Int          @id
+  name        String       @unique @db.VarChar(20)
+  prefectures Prefecture[]
+
+  @@map("regions")
+}
+
+/// 都道府県(固定データ。idはJISコードの1〜47)
+model Prefecture {
+  id       Int    @id
+  name     String @unique @db.VarChar(10)
+  regionId Int    @map("region_id")
+
+  region Region @relation(fields: [regionId], references: [id])
+  posts  Post[]
+
+  @@index([regionId])
+  @@map("prefectures")
+}
+
+/// 投稿
+model Post {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  startDate    DateTime @map("start_date") @db.Date
+  endDate      DateTime @map("end_date") @db.Date
+  placeName    String   @map("place_name") @db.VarChar(100)
+  prefectureId Int      @map("prefecture_id")
+  body         String   @db.VarChar(100)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prefecture Prefecture  @relation(fields: [prefectureId], references: [id])
+  media      PostMedia[]
+  likes      Like[]
+  comments   Comment[]
+
+  @@index([createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([prefectureId])
+  @@map("posts")
+}
+
+enum MediaKind {
+  photo
+  video
+}
+
+/// 投稿の写真・動画
+model PostMedia {
+  id         String    @id @default(uuid()) @db.Uuid
+  postId     String    @map("post_id") @db.Uuid
+  kind       MediaKind
+  storageKey String    @map("storage_key")
+  sortOrder  Int       @map("sort_order")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, sortOrder])
+  @@map("post_media")
+}
+
+/// いいね
+model Like {
+  userId    String   @map("user_id") @db.Uuid
+  postId    String   @map("post_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
+  @@map("likes")
+}
+
+/// コメント
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  postId    String   @map("post_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  body      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@map("comments")
+}
+
+/// フォロー
+model Follow {
+  followerId String   @map("follower_id") @db.Uuid
+  followeeId String   @map("followee_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  follower User @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followee User @relation("Followee", fields: [followeeId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followeeId])
+  @@index([followeeId])
+  @@map("follows")
+}
