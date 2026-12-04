@@ -35,6 +35,8 @@ jobs:
         run: npx prisma generate
       - name: リント
         run: npm run lint
+      - name: Next.jsの型定義の生成(LayoutPropsなど。ビルド前は存在しない)
+        run: npx next typegen
       - name: 型チェック
         run: npx tsc --noEmit
       - name: ビルド
