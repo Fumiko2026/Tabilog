@@ -16,6 +16,9 @@ export default defineConfig({
     env: {
       DATABASE_URL: getTestDatabaseUrl(),
       DATABASE_SSL_CA_PATH: "", // ローカル・CIのDBは、暗号化なしでつなぐ
+      // テスト専用の署名鍵(本物の鍵ではない。アクセスとリフレッシュで別の鍵にする)
+      JWT_ACCESS_SECRET: "test-only-access-secret-0123456789abcdef",
+      JWT_REFRESH_SECRET: "test-only-refresh-secret-fedcba9876543210",
     },
   },
 });
