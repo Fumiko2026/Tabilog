@@ -62,3 +62,15 @@ export function onAuthChanged(listener: () => void): () => void {
   window.addEventListener(AUTH_CHANGED, listener);
   return () => window.removeEventListener(AUTH_CHANGED, listener);
 }
+
+/**
+ * ログインが必要なAPIを呼ぶ共通の関数。401(アクセストークンの期限切れ)なら、
+ * 更新してから、1回だけやり直す(認証フロー設計書のとおり)
+ */
+export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(path, init);
+  if (response.status === 401 && (await refreshOnce())) {
+    return fetch(path, init);
+  }
+  return response;
+}
