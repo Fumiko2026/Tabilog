@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Comments } from "@/components/Comments";
 import { OwnerActions } from "@/components/OwnerActions";
 import { PageContainer } from "@/components/PageContainer";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
@@ -27,8 +28,11 @@ async function PostContent({ params }: PageProps<"/posts/[id]">) {
           <h3 className="mb-1 text-xs font-medium tracking-widest text-gold-600">おすすめポイント</h3>
           <p className="whitespace-pre-wrap break-words leading-8 text-ink">{post.body}</p>
         </section>
-        <Counts post={post} />
+        <Counts post={post} syncOnMount />
         <OwnerActions postId={post.id} authorId={post.author.id} />
+      </div>
+      <div className="border-t border-line p-5 sm:px-8 sm:pb-8">
+        <Comments postId={post.id} />
       </div>
     </article>
   );

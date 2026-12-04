@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DefaultAvatar } from "@/components/DefaultAvatar";
+import { LikeButton } from "@/components/LikeButton";
 import { formatPeriod } from "@/lib/format";
 import type { PostView } from "@/lib/posts/service";
 
@@ -79,20 +80,16 @@ export function PlaceAndPeriod({ post }: { post: PostView }) {
   );
 }
 
-/** いいね数・コメント数(表示だけ。押せるようにするのは、いいね・コメントの機能を作るとき) */
-export function Counts({ post }: { post: PostView }) {
+/** いいねボタンと、コメント数 */
+export function Counts({ post, syncOnMount = false }: { post: PostView; syncOnMount?: boolean }) {
   return (
-    <p className="flex items-center gap-5 text-sm text-muted">
-      <span className="flex items-center gap-1.5">
-        <HeartIcon />
-        <span className="sr-only">いいね</span>
-        {post.likeCount}
-      </span>
+    <div className="flex items-center gap-5 text-sm text-muted">
+      <LikeButton postId={post.id} likeCount={post.likeCount} likedByMe={post.likedByMe} syncOnMount={syncOnMount} />
       <span className="flex items-center gap-1.5">
         <CommentIcon />
         <span className="sr-only">コメント</span>
         {post.commentCount}
       </span>
-    </p>
+    </div>
   );
 }
