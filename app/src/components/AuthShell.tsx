@@ -1,11 +1,19 @@
-import { TravelIllustration } from "@/components/TravelIllustration";
+import Image from "next/image";
 
 /** ログイン・新規登録の画面に共通の枠: イラスト、あいさつ文、カード */
 export function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-md px-4 pb-16 pt-6">
       <div className="overflow-hidden rounded-3xl shadow-soft">
-        <TravelIllustration className="block h-44 w-full" />
+        <Image
+          src="/tabilogtop.jpg"
+          alt="スーツケースを引いて、空港を歩く旅人たちのイラスト"
+          width={1200}
+          height={800}
+          priority
+          unoptimized
+          className="block h-auto w-full"
+        />
       </div>
 
       <div className="mt-8 text-center">
