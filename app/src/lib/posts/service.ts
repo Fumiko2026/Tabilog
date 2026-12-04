@@ -1,7 +1,8 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { escapeLike } from "@/lib/like";
 import { getPrisma } from "@/lib/prisma";
-import { MAX_PHOTO_BYTES, deleteObjects, getViewUrl, isPhotoKeyOf, statObject } from "@/lib/storage";
+import { deleteObjects, getViewUrl, isPhotoKeyOf } from "@/lib/storage";
+import { checkUploadedImage } from "@/lib/upload-check";
 import type { ListQuery } from "./validation";
 
 export type PostErrorCode =
@@ -103,8 +104,6 @@ async function assertPrefecture(prefectureId: number): Promise<void> {
   }
 }
 
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-
 /**
  * 写真のキーを確認する。本人がアップロードした、実在する、条件に合う写真だけを通す。
  * attached: すでにこの投稿に付いている写真(確認をやり直さない)
@@ -127,12 +126,16 @@ async function assertPhotos(userId: string, keys: string[], attached: Set<string
   if ((await getPrisma().postMedia.count({ where: { storageKey: { in: fresh } } })) > 0) {
     throw invalid("すでに使われている写真です");
   }
+  // アイコン画像として使っている画像は、投稿の写真にできない(どちらかを消すと、もう一方も消えてしまうため)
+  if ((await getPrisma().user.count({ where: { avatarKey: { in: fresh } } })) > 0) {
+    throw invalid("すでに使われている写真です");
+  }
   for (const key of fresh) {
-    const stat = await statObject(key);
-    if (!stat) {
+    const result = await checkUploadedImage(key);
+    if (result === "MISSING") {
       throw invalid("写真がアップロードされていません");
     }
-    if (stat.size < 1 || stat.size > MAX_PHOTO_BYTES || !ALLOWED_TYPES.has(stat.contentType ?? "")) {
+    if (result === "INVALID") {
       throw invalid("写真の大きさまたは形式が正しくありません");
     }
   }

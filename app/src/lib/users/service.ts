@@ -1,5 +1,7 @@
 import { escapeLike } from "@/lib/like";
 import { getPrisma } from "@/lib/prisma";
+import { deleteObjects, isPhotoKeyOf } from "@/lib/storage";
+import { checkUploadedImage } from "@/lib/upload-check";
 
 /** 検索結果に出してよいユーザー情報(メールやパスワードのハッシュは含めない) */
 export type UserSummary = {
@@ -42,7 +44,7 @@ export async function searchUsers(q: string): Promise<UserSummary[]> {
   return [...prefix, ...rest];
 }
 
-export type UserErrorCode = "NOT_FOUND" | "NICKNAME_TAKEN" | "CANNOT_FOLLOW_SELF";
+export type UserErrorCode = "NOT_FOUND" | "NICKNAME_TAKEN" | "CANNOT_FOLLOW_SELF" | "INVALID_AVATAR";
 
 /** ユーザー・フォローで起きる、想定内のエラー。code でAPI側がステータスを決める */
 export class UserError extends Error {
@@ -92,10 +94,31 @@ export async function getProfile(id: string, viewerId?: string): Promise<Profile
   };
 }
 
-/** 自分のプロフィールを変更する。渡した項目だけが変わる(bio に null を渡すと、自己紹介を消す) */
+/** アイコン画像のキーを確認する。本人がアップロードした、実在する、条件に合う、他で使っていない画像だけを通す */
+async function assertAvatar(userId: string, key: string, current: string | null): Promise<void> {
+  const invalid = (message: string) => new UserError("INVALID_AVATAR", message);
+  if (!isPhotoKeyOf(userId, key)) {
+    throw invalid("画像の指定が正しくありません");
+  }
+  if (key === current) {
+    return; // すでに設定済み(確認をやり直さない)
+  }
+  if ((await getPrisma().postMedia.count({ where: { storageKey: key } })) > 0) {
+    throw invalid("すでに使われている画像です");
+  }
+  const result = await checkUploadedImage(key);
+  if (result === "MISSING") throw invalid("画像がアップロードされていません");
+  if (result === "INVALID") throw invalid("画像の大きさまたは形式が正しくありません");
+}
+
+/**
+ * 自分のプロフィールを変更する。渡した項目だけが変わる
+ * (bio に null で自己紹介を消す。avatarKey に null で、初期のアイコンに戻す)。
+ * アイコン画像を変えたときは、前の画像を保存先から消す。
+ */
 export async function updateProfile(
   userId: string,
-  input: { nickname?: string; bio?: string | null },
+  input: { nickname?: string; bio?: string | null; avatarKey?: string | null },
 ): Promise<UserSummary> {
   const db = getPrisma();
   if (input.nickname !== undefined) {
@@ -107,10 +130,18 @@ export async function updateProfile(
       throw new UserError("NICKNAME_TAKEN", "このニックネームは、すでに使われています");
     }
   }
+  let previousAvatar: string | null = null;
+  if (input.avatarKey !== undefined) {
+    previousAvatar = (await db.user.findUnique({ where: { id: userId }, select: { avatarKey: true } }))?.avatarKey ?? null;
+    if (input.avatarKey !== null) {
+      await assertAvatar(userId, input.avatarKey, previousAvatar);
+    }
+  }
+  let user: UserSummary;
   try {
-    return await db.user.update({
+    user = await db.user.update({
       where: { id: userId },
-      data: { nickname: input.nickname, bio: input.bio },
+      data: { nickname: input.nickname, bio: input.bio, avatarKey: input.avatarKey },
       select,
     });
   } catch (error) {
@@ -120,6 +151,10 @@ export async function updateProfile(
     }
     throw error;
   }
+  if (previousAvatar && previousAvatar !== user.avatarKey) {
+    await deleteObjects([previousAvatar]);
+  }
+  return user;
 }
 
 /** フォローする。すでにフォロー中でも、成功として扱う(くり返しても同じ結果) */

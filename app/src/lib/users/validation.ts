@@ -14,4 +14,6 @@ const bio = z
 export const profileSchema = z.object({
   nickname: nicknameSchema.optional(),
   bio: bio.optional(),
+  // アイコン画像(アップロード済みのキー)。null で、初期のアイコンに戻す
+  avatarKey: z.string().max(300).nullable().optional(),
 });

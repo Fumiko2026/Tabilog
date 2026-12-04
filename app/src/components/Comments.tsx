@@ -2,7 +2,7 @@
 
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DefaultAvatar } from "@/components/DefaultAvatar";
+import { Avatar } from "@/components/Avatar";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { TextAreaField } from "@/components/ui/TextAreaField";
@@ -117,7 +117,7 @@ export function Comments({ postId }: { postId: string }) {
       <ul className="space-y-3">
         {comments.map((comment) => (
           <li key={comment.id} className="flex gap-3 rounded-2xl border border-line bg-surface p-4">
-            <DefaultAvatar size={32} />
+            <Avatar user={comment.author} size={32} />
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                 <a href={`/users/${comment.author.id}`} className="font-medium text-ink hover:underline">

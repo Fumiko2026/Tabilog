@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DefaultAvatar } from "@/components/DefaultAvatar";
+import { Avatar } from "@/components/Avatar";
 import { LikeButton } from "@/components/LikeButton";
 import { formatPeriod } from "@/lib/format";
 import type { PostView } from "@/lib/posts/service";
@@ -54,7 +54,7 @@ export function CommentIcon() {
 export function AuthorLine({ post }: { post: PostView }) {
   return (
     <Link href={`/users/${post.author.id}`} className="inline-flex min-h-11 items-center gap-2.5 hover:opacity-80">
-      <DefaultAvatar size={36} />
+      <Avatar user={post.author} size={36} />
       <span className="text-sm font-medium text-ink">{post.author.nickname}</span>
     </Link>
   );

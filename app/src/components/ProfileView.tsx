@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { DefaultAvatar } from "@/components/DefaultAvatar";
+import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import { UserPosts } from "@/components/UserPosts";
 import { Alert } from "@/components/ui/Alert";
@@ -79,7 +79,7 @@ export function ProfileView({ id }: { id: string }) {
     <div className="space-y-8">
       <section aria-label="プロフィール" className="rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-8">
         <div className="flex items-start gap-4">
-          <DefaultAvatar size={72} />
+          <Avatar user={profile} size={72} />
           <div className="min-w-0 flex-1">
             <h1 className="break-words font-serif text-2xl font-semibold leading-snug text-ink">{profile.nickname}</h1>
             {profile.bio ? (

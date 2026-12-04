@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { DefaultAvatar } from "@/components/DefaultAvatar";
+import { Avatar } from "@/components/Avatar";
 import { buttonStyles } from "@/components/ui/Button";
 import { fetchMe, notifyAuthChanged, onAuthChanged, postJson, type PublicUser } from "@/lib/client/auth";
 
@@ -110,7 +110,7 @@ function UserMenu({ user }: { user: PublicUser }) {
         aria-label={`${user.nickname}さんのメニュー`}
         className="flex h-11 w-11 items-center justify-center rounded-full ring-1 ring-line transition hover:ring-brand-300"
       >
-        <DefaultAvatar size={36} />
+        <Avatar user={user} size={36} />
       </button>
 
       {open && (

@@ -19,7 +19,7 @@ export async function setFollowing(id: string, following: boolean): Promise<void
   if (!response.ok) throw await toError(response);
 }
 
-export async function updateMyProfile(input: { nickname: string; bio: string }): Promise<PublicUser> {
+export async function updateMyProfile(input: { nickname: string; bio: string; avatarKey?: string | null }): Promise<PublicUser> {
   const response = await apiFetch("/api/users/me", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
