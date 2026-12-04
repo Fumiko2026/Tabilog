@@ -60,3 +60,23 @@ test("ログインしていないと、投稿画面からログイン画面に�
   await page.goto("/posts/new");
   await expect(page).toHaveURL(/\/(session|login)/);
 });
+
+test("セキュリティヘッダーが付き、CSPに違反する読み込みが起きない", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (/Content Security Policy|Refused to/i.test(message.text())) violations.push(message.text());
+  });
+
+  const response = await page.goto("/");
+  const headers = response!.headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["strict-transport-security"]).toBeTruthy();
+  expect(headers["x-powered-by"]).toBeUndefined();
+
+  // 画面が正しく動く(スクリプトが実行されて、ヘッダーのログイン状態が確認できる)
+  await expect(page.getByRole("link", { name: "新規登録" })).toBeVisible();
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
+  expect(violations).toEqual([]);
+});
