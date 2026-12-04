@@ -27,6 +27,8 @@ export const postInputSchema = z
     placeName: text("行った所", 100),
     prefectureId: z.number().int("都道府県を選んでください").min(1).max(47),
     body: text("おすすめポイント", 100),
+    // 写真(アップロード済みのキー)。4枚まで。省略すると、編集では「変更しない」になる
+    photoKeys: z.array(z.string().max(300)).max(4, "写真は4枚までです").optional(),
   })
   .refine((value) => value.endDate >= value.startDate, {
     message: "終了日は開始日以降にしてください",

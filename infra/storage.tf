@@ -34,7 +34,7 @@ resource "aws_s3_bucket_cors_configuration" "media" {
 
   cors_rule {
     allowed_origins = ["https://${local.site_host}"]
-    allowed_methods = ["PUT", "GET"]
+    allowed_methods = ["POST", "GET"] # アップロードは、署名つきのPOSTで行う
     allowed_headers = ["*"]
     max_age_seconds = 3000
   }

@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { getPrisma } from "@/lib/prisma";
+import { MAX_PHOTO_BYTES, deleteObjects, getViewUrl, isPhotoKeyOf, statObject } from "@/lib/storage";
 import type { ListQuery } from "./validation";
 
 export type PostErrorCode =
@@ -7,7 +8,8 @@ export type PostErrorCode =
   | "FORBIDDEN"
   | "UNAUTHENTICATED"
   | "INVALID_PREFECTURE"
-  | "INVALID_CURSOR";
+  | "INVALID_CURSOR"
+  | "INVALID_PHOTO";
 
 /** 投稿で起きる、想定内のエラー。code でAPI側がステータスを決める */
 export class PostError extends Error {
@@ -27,6 +29,7 @@ export type PostInput = {
   placeName: string;
   prefectureId: number;
   body: string;
+  photoKeys?: string[]; // アップロード済みの写真のキー(最終的な並び)。編集で省略すると、写真は変えない
 };
 
 /** 画面に返す投稿(メールなどの秘密情報は含めない) */
@@ -38,7 +41,7 @@ export type PostView = {
   body: string;
   prefecture: { id: number; name: string; regionId: number; regionName: string };
   author: { id: string; nickname: string; avatarKey: string | null };
-  media: { id: string; kind: "photo" | "video"; storageKey: string; sortOrder: number }[];
+  media: { id: string; kind: "photo" | "video"; storageKey: string; sortOrder: number; url: string }[];
   likeCount: number;
   commentCount: number;
   likedByMe: boolean;
@@ -72,7 +75,8 @@ function postSelect(viewerId?: string) {
 
 type PostRow = Prisma.PostGetPayload<{ select: ReturnType<typeof postSelect> }>;
 
-function toView(row: PostRow): PostView {
+async function toView(row: PostRow): Promise<PostView> {
+  const media = await Promise.all(row.media.map(async (item) => ({ ...item, url: await getViewUrl(item.storageKey) })));
   return {
     id: row.id,
     startDate: fromDate(row.startDate),
@@ -86,7 +90,7 @@ function toView(row: PostRow): PostView {
       regionName: row.prefecture.region.name,
     },
     author: row.user,
-    media: row.media,
+    media,
     likeCount: row._count.likes,
     commentCount: row._count.comments,
     likedByMe: Array.isArray(row.likes) && row.likes.length > 0,
@@ -101,8 +105,48 @@ async function assertPrefecture(prefectureId: number): Promise<void> {
   }
 }
 
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+/**
+ * 写真のキーを確認する。本人がアップロードした、実在する、条件に合う写真だけを通す。
+ * attached: すでにこの投稿に付いている写真(確認をやり直さない)
+ */
+async function assertPhotos(userId: string, keys: string[], attached: Set<string> = new Set()): Promise<void> {
+  const invalid = (message: string) => new PostError("INVALID_PHOTO", message);
+  if (keys.length > 4) {
+    throw invalid("写真は4枚までです");
+  }
+  if (new Set(keys).size !== keys.length) {
+    throw invalid("同じ写真が重複しています");
+  }
+  if (!keys.every((key) => isPhotoKeyOf(userId, key))) {
+    throw invalid("写真の指定が正しくありません");
+  }
+  const fresh = keys.filter((key) => !attached.has(key));
+  if (fresh.length === 0) {
+    return;
+  }
+  if ((await getPrisma().postMedia.count({ where: { storageKey: { in: fresh } } })) > 0) {
+    throw invalid("すでに使われている写真です");
+  }
+  for (const key of fresh) {
+    const stat = await statObject(key);
+    if (!stat) {
+      throw invalid("写真がアップロードされていません");
+    }
+    if (stat.size < 1 || stat.size > MAX_PHOTO_BYTES || !ALLOWED_TYPES.has(stat.contentType ?? "")) {
+      throw invalid("写真の大きさまたは形式が正しくありません");
+    }
+  }
+}
+
+const mediaRows = (keys: string[]) =>
+  keys.map((storageKey, sortOrder) => ({ kind: "photo" as const, storageKey, sortOrder }));
+
 export async function createPost(userId: string, input: PostInput): Promise<PostView> {
   await assertPrefecture(input.prefectureId);
+  const photoKeys = input.photoKeys ?? [];
+  await assertPhotos(userId, photoKeys);
   const row = await getPrisma().post.create({
     data: {
       userId,
@@ -113,6 +157,7 @@ export async function createPost(userId: string, input: PostInput): Promise<Post
       body: input.body,
       // 続きの読み込みの目印(cursor)がずれないよう、ミリ秒までの精度で保存する
       createdAt: new Date(),
+      media: { create: mediaRows(photoKeys) },
     },
     select: postSelect(userId),
   });
@@ -186,7 +231,7 @@ export async function listPosts(
   const page = rows.slice(0, query.limit);
   const last = page.at(-1);
   return {
-    posts: page.map(toView),
+    posts: await Promise.all(page.map(toView)),
     nextCursor: rows.length > query.limit && last ? encodeCursor(last) : null,
   };
 }
@@ -207,17 +252,37 @@ async function assertOwner(id: string, userId: string): Promise<void> {
 export async function updatePost(id: string, userId: string, input: PostInput): Promise<PostView> {
   await assertOwner(id, userId);
   await assertPrefecture(input.prefectureId);
-  const row = await getPrisma().post.update({
-    where: { id },
-    data: {
-      startDate: toDate(input.startDate),
-      endDate: toDate(input.endDate),
-      placeName: input.placeName,
-      prefectureId: input.prefectureId,
-      body: input.body,
-    },
-    select: postSelect(userId),
+
+  const existing = (await getPrisma().postMedia.findMany({ where: { postId: id }, select: { storageKey: true } })).map(
+    (item) => item.storageKey,
+  );
+  const { photoKeys } = input;
+  if (photoKeys) {
+    await assertPhotos(userId, photoKeys, new Set(existing));
+  }
+
+  const row = await getPrisma().$transaction(async (tx) => {
+    if (photoKeys) {
+      await tx.postMedia.deleteMany({ where: { postId: id } });
+      await tx.postMedia.createMany({ data: mediaRows(photoKeys).map((item) => ({ ...item, postId: id })) });
+    }
+    return tx.post.update({
+      where: { id },
+      data: {
+        startDate: toDate(input.startDate),
+        endDate: toDate(input.endDate),
+        placeName: input.placeName,
+        prefectureId: input.prefectureId,
+        body: input.body,
+      },
+      select: postSelect(userId),
+    });
   });
+
+  // 外した写真は、保存先からも消す(DBの更新が成功したあとで)
+  if (photoKeys) {
+    await deleteObjects(existing.filter((key) => !photoKeys.includes(key)));
+  }
   return toView(row);
 }
 
@@ -226,5 +291,7 @@ export async function deletePost(id: string, userId: string): Promise<{ mediaKey
   await assertOwner(id, userId);
   const media = await getPrisma().postMedia.findMany({ where: { postId: id }, select: { storageKey: true } });
   await getPrisma().post.delete({ where: { id } });
-  return { mediaKeys: media.map((m) => m.storageKey) };
+  const mediaKeys = media.map((m) => m.storageKey);
+  await deleteObjects(mediaKeys); // 失敗しても、投稿の削除は成功として扱う(ログだけ残る)
+  return { mediaKeys };
 }

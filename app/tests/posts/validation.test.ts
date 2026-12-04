@@ -82,3 +82,18 @@ describe("投稿一覧の条件", () => {
     expect(parse("userId=3f2b8a52-6f0e-4a55-9a2f-0a9e7b1c1d11").success).toBe(true);
   });
 });
+
+describe("投稿の写真(キー)の入力", () => {
+  const key = (n: number) => `uploads/3f2b8a52-6f0e-4a55-9a2f-0a9e7b1c1d11/00000000-0000-4000-8000-00000000000${n}.jpg`;
+
+  it("省略できる。4枚までなら通る", () => {
+    expect(postInputSchema.safeParse(valid).success).toBe(true);
+    expect(postInputSchema.safeParse({ ...valid, photoKeys: [] }).success).toBe(true);
+    expect(postInputSchema.safeParse({ ...valid, photoKeys: [1, 2, 3, 4].map(key) }).success).toBe(true);
+  });
+
+  it("5枚以上や、文字列でないものは拒否する", () => {
+    expect(postInputSchema.safeParse({ ...valid, photoKeys: [1, 2, 3, 4, 5].map(key) }).success).toBe(false);
+    expect(postInputSchema.safeParse({ ...valid, photoKeys: [123] }).success).toBe(false);
+  });
+});

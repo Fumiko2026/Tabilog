@@ -19,6 +19,12 @@ export default defineConfig({
       // テスト専用の署名鍵(本物の鍵ではない。アクセスとリフレッシュで別の鍵にする)
       JWT_ACCESS_SECRET: "test-only-access-secret-0123456789abcdef",
       JWT_REFRESH_SECRET: "test-only-refresh-secret-fedcba9876543210",
+      // 写真の保存先: 署名の計算だけをテストする(通信はしない)ので、ダミーの値でよい
+      S3_BUCKET: "test-bucket",
+      S3_REGION: "ap-northeast-1",
+      S3_ENDPOINT: "http://localhost:9000",
+      S3_ACCESS_KEY_ID: "test-access-key",
+      S3_SECRET_ACCESS_KEY: "test-secret-key-0123456789",
     },
   },
 });
