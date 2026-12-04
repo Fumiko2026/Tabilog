@@ -48,3 +48,7 @@ next-env.d.ts
 
 # 例外: AWSが公開しているRDSの認証局証明書(秘密ではない)
 !certs/rds-global-bundle.pem
+
+# playwright
+/test-results/
+/playwright-report/
