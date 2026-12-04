@@ -17,11 +17,28 @@ concurrency:
 
 jobs:
   app:
-    name: アプリ(リント・型チェック・ビルド)
+    name: アプリ(リント・型チェック・テスト・ビルド)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: app
+    # テスト用のPostgreSQLを、CIの中で立ち上げる(このCI専用の一時的なパスワード)
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tabilog
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: tabilog
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tabilog"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://tabilog:ci-only-password@localhost:5432/tabilog
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -39,6 +56,8 @@ jobs:
         run: npx next typegen
       - name: 型チェック
         run: npx tsc --noEmit
+      - name: テスト
+        run: npm test
       - name: ビルド
         run: npm run build
 
