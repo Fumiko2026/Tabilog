@@ -7,6 +7,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { log } from "@/lib/logger";
 
 // 写真の保存先(S3)とのやりとり。
 // 本番はAWSのS3(EC2のIAMロールで認証)、ローカルはRustFS(S3互換)につなぐ。環境変数で切り替える。
@@ -125,7 +126,6 @@ export async function deleteObjects(keys: string[]): Promise<void> {
       new DeleteObjectsCommand({ Bucket: bucket(), Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true } }),
     );
   } catch (error) {
-    const detail = error instanceof Error ? `${error.name}: ${error.message}` : "unknown error";
-    console.error("Storage delete error:", detail.slice(0, 300));
+    log.error("storage.delete_failed", { error, count: keys.length });
   }
 }

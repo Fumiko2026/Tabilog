@@ -1,5 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { unstable_rethrow } from "next/navigation";
 import type { ZodError } from "zod";
+import { ACCESS_COOKIE, readCookie } from "@/lib/auth/cookies";
+import { verifyAccessToken } from "@/lib/auth/tokens";
+import { getRequestContext, log, runWithContext } from "@/lib/logger";
 
 // APIの共通部品: エラーの形、CSRF対策(Origin確認)、JSONの読み取り、想定外エラーの処理
 
@@ -76,19 +80,51 @@ export function withCookies(response: Response, cookies: string[]): Response {
   return response;
 }
 
-/** 想定外のエラーは、内部の情報を返さず、500だけを返す。詳細は、サーバーのログにだけ残す */
+/** 呼び出し側が付けた x-request-id は、安全な形のときだけ引き継ぐ(ログを偽造されないように)。なければ作る */
+function resolveRequestId(request: Request): string {
+  const given = request.headers.get("x-request-id") ?? "";
+  return /^[A-Za-z0-9_-]{1,64}$/.test(given) ? given : randomUUID();
+}
+
+/**
+ * APIの共通の包み。
+ * ・リクエストIDをつけ、結果・所要時間を、1行のアクセスログとして残す(クエリ文字列や本文は残さない)
+ * ・想定外のエラーは、内部の情報を返さず、500だけを返す。詳細は、サーバーのログにだけ残す
+ */
 export function withErrorHandling<Context = unknown>(
   handler: (request: Request, context: Context) => Promise<Response>,
 ) {
   return async (request: Request, context: Context): Promise<Response> => {
-    try {
-      return await handler(request, context);
-    } catch (error) {
-      // Next.js自身が、内部の制御(動的な処理への切り替えなど)に使うエラーは、横取りしない
-      unstable_rethrow(error);
-      const detail = error instanceof Error ? `${error.name}: ${error.message}` : "unknown error";
-      console.error("API error:", detail.slice(0, 300));
-      return errorResponse(500, "INTERNAL_ERROR", "サーバーでエラーが発生しました");
-    }
+    const requestId = resolveRequestId(request);
+    const startedAt = performance.now();
+
+    return runWithContext({ requestId }, async () => {
+      const accessToken = readCookie(request, ACCESS_COOKIE);
+      const claims = accessToken ? await verifyAccessToken(accessToken) : null;
+      if (claims) getRequestContext()!.userId = claims.userId;
+
+      let response: Response;
+      try {
+        response = await handler(request, context);
+      } catch (error) {
+        // Next.js自身が、内部の制御(動的な処理への切り替えなど)に使うエラーは、横取りしない
+        unstable_rethrow(error);
+        log.error("http.unhandled_error", { error });
+        response = errorResponse(500, "INTERNAL_ERROR", "サーバーでエラーが発生しました");
+      }
+
+      const status = response.status;
+      log[status >= 500 ? "error" : status >= 400 ? "warn" : "info"]("http.request", {
+        method: request.method,
+        path: new URL(request.url).pathname,
+        status,
+        durationMs: Math.round(performance.now() - startedAt),
+      });
+      // 302などのレスポンスのヘッダーは変更できない場合があるので、失敗しても無視する
+      try {
+        response.headers.set("x-request-id", requestId);
+      } catch {}
+      return response;
+    });
   };
 }

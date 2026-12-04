@@ -45,6 +45,13 @@ data "aws_iam_policy_document" "web" {
     resources = ["${aws_s3_bucket.media.arn}/*"]
   }
 
+  # アプリのログを、CloudWatch Logsに書き込む(このロググループだけ)
+  statement {
+    sid       = "WriteAppLogs"
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.app.arn}:*"]
+  }
+
   # このアプリ用のパラメータ(/tabilog/...)だけ読める
   statement {
     sid       = "ReadAppParameters"

@@ -32,6 +32,8 @@ docker run --rm --env-file "$APP_ENV" "$REPO:migrate"
 echo "== アプリを入れ替える =="
 docker rm -f tabilog-app >/dev/null 2>&1 || true
 docker run -d --name tabilog-app --restart unless-stopped \
+  --log-driver awslogs --log-opt awslogs-region="$REGION" \
+  --log-opt awslogs-group="${log_group}" --log-opt awslogs-stream=app \
   --network tabilog --env-file "$APP_ENV" "$REPO:latest"
 
 echo "== HTTPS(Caddy) =="

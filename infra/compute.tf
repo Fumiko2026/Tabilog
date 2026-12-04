@@ -26,6 +26,7 @@ locals {
     db_host           = aws_db_instance.main.address
     db_name           = aws_db_instance.main.db_name
     bucket            = aws_s3_bucket.media.bucket
+    log_group         = aws_cloudwatch_log_group.app.name
   })
 }
 

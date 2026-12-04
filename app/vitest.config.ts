@@ -15,6 +15,7 @@ export default defineConfig({
     fileParallelism: false,
     env: {
       DATABASE_URL: getTestDatabaseUrl(),
+      LOG_LEVEL: "silent", // テストの出力が、ログで埋まらないように。ログのテストは、自分で設定する
       DATABASE_SSL_CA_PATH: "", // ローカル・CIのDBは、暗号化なしでつなぐ
       // テスト専用の署名鍵(本物の鍵ではない。アクセスとリフレッシュで別の鍵にする)
       JWT_ACCESS_SECRET: "test-only-access-secret-0123456789abcdef",

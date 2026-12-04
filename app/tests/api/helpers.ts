@@ -16,12 +16,16 @@ export async function call(
     origin?: string | null; // null なら Origin ヘッダを付けない
     contentType?: string | null; // null なら Content-Type を付けない
     params?: Record<string, string>; // /api/posts/[id] の id など
+    headers?: Record<string, string>; // 追加のヘッダー
   },
 ): Promise<Response> {
   const headers = new Headers();
   const origin = options.origin === undefined ? ORIGIN : options.origin;
   if (origin !== null) {
     headers.set("origin", origin);
+  }
+  for (const [name, value] of Object.entries(options.headers ?? {})) {
+    headers.set(name, value);
   }
   const hasBody = options.body !== undefined || options.rawBody !== undefined;
   const contentType = options.contentType === undefined ? "application/json" : options.contentType;

@@ -1,0 +1,2 @@
+# このファイルを terraform.tfvars にコピーして、値を書き換える(terraform.tfvars は Git に入れない)
+alert_email = "you@example.com" # アラームの通知先

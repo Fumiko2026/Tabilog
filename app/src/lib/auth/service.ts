@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { log } from "@/lib/logger";
 import { getPrisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "./password";
 import {
@@ -62,13 +63,15 @@ export async function registerUser(
   const passwordHash = await hashPassword(input.password);
 
   try {
-    return await db.$transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: { email: input.email, passwordHash, nickname: input.nickname },
         select: publicUserSelect,
       });
       return { user, tokens: await issueTokens(tx, user.id, now) };
     });
+    log.info("auth.registered", { userId: result.user.id });
+    return result;
   } catch (error) {
     // 同時に登録されて、重複の確認をすり抜けた場合も、同じエラーにする
     await assertNotTaken(input);
@@ -111,15 +114,23 @@ export async function loginUser(
 
   const matches = await verifyPassword(found?.passwordHash ?? (await getDummyHash()), input.password);
   if (!found || !matches) {
+    // 誰が失敗したか(メール)は、ログに残さない。件数と時刻・リクエストIDだけで、攻撃の兆候を見る
+    log.warn("auth.login_failed");
     throw new AuthError("INVALID_CREDENTIALS", "メールアドレスまたはパスワードが違います");
   }
 
   const { passwordHash: _unused, ...user } = found;
   void _unused;
-  return { user, tokens: await db.$transaction((tx) => issueTokens(tx, user.id, now)) };
+  const tokens = await db.$transaction((tx) => issueTokens(tx, user.id, now));
+  log.info("auth.login_succeeded", { userId: user.id });
+  return { user, tokens };
 }
 
-const invalidToken = () => new AuthError("INVALID_TOKEN", "ログインの有効期限が切れました。もう一度ログインしてください");
+/** リフレッシュに失敗したとき。理由(reason)は、ログだけに残す。画面には、どの理由でも同じメッセージを返す */
+const invalidToken = (reason: string) => {
+  log.warn("auth.refresh_rejected", { reason });
+  return new AuthError("INVALID_TOKEN", "ログインの有効期限が切れました。もう一度ログインしてください");
+};
 
 /**
  * リフレッシュトークンで、新しいトークンを発行する(ローテーション)。
@@ -134,12 +145,12 @@ export async function refreshSession(
 
   const claims = await verifyRefreshToken(refreshToken, now);
   if (!claims) {
-    throw invalidToken();
+    throw invalidToken("bad_signature_or_expired");
   }
 
   const row = await db.refreshToken.findUnique({ where: { tokenHash: hashToken(refreshToken) } });
   if (!row || row.userId !== claims.userId) {
-    throw invalidToken();
+    throw invalidToken("unknown_token");
   }
 
   if (row.revokedAt) {
@@ -148,10 +159,12 @@ export async function refreshSession(
       where: { userId: row.userId, revokedAt: null },
       data: { revokedAt: now },
     });
-    throw invalidToken();
+    // 盗まれた可能性があるので、重要なイベントとして残す
+    log.warn("auth.token_reuse_detected", { userId: row.userId });
+    throw invalidToken("reused");
   }
   if (row.expiresAt <= now) {
-    throw invalidToken();
+    throw invalidToken("expired");
   }
 
   return db.$transaction(async (tx) => {
@@ -161,7 +174,7 @@ export async function refreshSession(
       data: { revokedAt: now },
     });
     if (revoked.count !== 1) {
-      throw invalidToken();
+      throw invalidToken("concurrent_refresh");
     }
     return { tokens: await issueTokens(tx, row.userId, now) };
   });
