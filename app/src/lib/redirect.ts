@@ -2,7 +2,7 @@
 
 const DEFAULT_PATH = "/";
 const BASE = "http://localhost"; // パスを解析するための、仮の基準。値は結果に影響しない
-const BLOCKED_PREFIXES = ["/login", "/register", "/api"];
+const BLOCKED_PREFIXES = ["/login", "/register", "/session", "/api"];
 
 export function getSafeRedirectPath(next: string | null | undefined): string {
   if (!next || /[\u0000-\u001f\u007f]/.test(next)) {
