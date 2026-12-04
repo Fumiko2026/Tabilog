@@ -1,0 +1,26 @@
+import { TravelIllustration } from "@/components/TravelIllustration";
+
+/** ログイン・新規登録の画面に共通の枠: イラスト、あいさつ文、カード */
+export function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mx-auto w-full max-w-md px-4 pb-16 pt-6">
+      <div className="overflow-hidden rounded-3xl shadow-soft">
+        <TravelIllustration className="block h-44 w-full" />
+      </div>
+
+      <div className="mt-8 text-center">
+        <p className="text-sm tracking-[0.3em] text-gold-600">Tabilog in Japan</p>
+        <h1 className="mt-2 font-serif text-2xl font-semibold leading-snug text-balance text-ink sm:text-3xl">{title}</h1>
+        <p className="mt-4 text-[15px] leading-8 text-muted">
+          あなたの旅のメモリーを、
+          <br className="sm:hidden" />
+          多くの方と共有しませんか？
+          <br />
+          より一層、思い出深い、大切な思い出になります。
+        </p>
+      </div>
+
+      <div className="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-8">{children}</div>
+    </div>
+  );
+}
