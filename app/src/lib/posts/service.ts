@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { escapeLike } from "@/lib/like";
 import { getPrisma } from "@/lib/prisma";
 import { MAX_PHOTO_BYTES, deleteObjects, getViewUrl, isPhotoKeyOf, statObject } from "@/lib/storage";
 import type { ListQuery } from "./validation";
@@ -49,9 +50,6 @@ export type PostView = {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** LIKE検索で特別な意味を持つ文字(% _ \)を、ふつうの文字として探せるようにする */
-const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
 
 const toDate = (value: string) => new Date(`${value}T00:00:00Z`);
 const fromDate = (value: Date) => value.toISOString().slice(0, 10);

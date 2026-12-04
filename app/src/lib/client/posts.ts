@@ -94,12 +94,33 @@ export async function loadPost(id: string): Promise<PostView | null> {
   return ((await response.json()) as { post: PostView }).post;
 }
 
-export async function loadPosts(params: { feed: "all" | "following"; cursor?: string }): Promise<{
+export type PostSearch = {
+  feed?: "all" | "following";
+  q?: string;
+  region?: string;
+  prefecture?: string;
+  userId?: string;
+  cursor?: string;
+};
+
+export type UserSummary = { id: string; nickname: string; bio: string | null; avatarKey: string | null };
+
+/** ユーザーをニックネームで探す */
+export async function searchUsers(q: string): Promise<UserSummary[]> {
+  const response = await fetch(`/api/users?${new URLSearchParams({ q })}`);
+  if (!response.ok) throw await toError(response);
+  return ((await response.json()) as { users: UserSummary[] }).users;
+}
+
+export async function loadPosts(params: PostSearch): Promise<{
   posts: PostView[];
   nextCursor: string | null;
 }> {
-  const query = new URLSearchParams({ feed: params.feed });
-  if (params.cursor) query.set("cursor", params.cursor);
+  const query = new URLSearchParams();
+  // 空の条件は、送らない(サーバーは、空の文字を、正しくない値として扱うため)
+  for (const [key, value] of Object.entries(params)) {
+    if (value) query.set(key, value);
+  }
   const response = await apiFetch(`/api/posts?${query}`);
   if (!response.ok) throw await toError(response);
   return response.json();

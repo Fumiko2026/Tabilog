@@ -39,6 +39,16 @@ export function Header() {
         </Link>
 
         <nav aria-label="アカウント" className="flex items-center gap-2">
+          <Link
+            href="/search"
+            aria-label="さがす"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-brand-700 transition-colors hover:bg-brand-50"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+              <circle cx="11" cy="11" r="6.500" />
+              <path d="m20 20-4.200-4.200" />
+            </svg>
+          </Link>
           {user === undefined && <span aria-hidden className="h-10 w-24" />}
           {user === null && (
             <>
