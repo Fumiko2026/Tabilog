@@ -2,7 +2,8 @@
 
 export const ORIGIN = "http://localhost:3000";
 
-type Handler = (request: Request) => Promise<Response>;
+// ルートごとに、context の型(params の中身)が違うので、ここでは never にして受け入れる
+type Handler = (request: Request, context: never) => Promise<Response>;
 
 export async function call(
   handler: Handler,
@@ -14,6 +15,7 @@ export async function call(
     cookies?: Record<string, string>;
     origin?: string | null; // null なら Origin ヘッダを付けない
     contentType?: string | null; // null なら Content-Type を付けない
+    params?: Record<string, string>; // /api/posts/[id] の id など
   },
 ): Promise<Response> {
   const headers = new Headers();
@@ -40,6 +42,7 @@ export async function call(
       headers,
       body: options.rawBody ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
     }),
+    { params: Promise.resolve(options.params ?? {}) } as never,
   );
 }
 

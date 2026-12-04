@@ -77,10 +77,12 @@ export function withCookies(response: Response, cookies: string[]): Response {
 }
 
 /** 想定外のエラーは、内部の情報を返さず、500だけを返す。詳細は、サーバーのログにだけ残す */
-export function withErrorHandling(handler: (request: Request) => Promise<Response>) {
-  return async (request: Request): Promise<Response> => {
+export function withErrorHandling<Context = unknown>(
+  handler: (request: Request, context: Context) => Promise<Response>,
+) {
+  return async (request: Request, context: Context): Promise<Response> => {
     try {
-      return await handler(request);
+      return await handler(request, context);
     } catch (error) {
       // Next.js自身が、内部の制御(動的な処理への切り替えなど)に使うエラーは、横取りしない
       unstable_rethrow(error);
