@@ -1,0 +1,22 @@
+#!/bin/bash
+# EC2の初回起動時に、一度だけ実行される準備スクリプト
+set -euxo pipefail
+
+dnf install -y docker
+systemctl enable --now docker
+
+mkdir -p /opt/tabilog
+
+# HTTPS(証明書の取得と更新)を自動で行うCaddyの設定
+cat > /opt/tabilog/Caddyfile <<'CADDY_EOF'
+${site_host} {
+	encode zstd gzip
+	reverse_proxy tabilog-app:3000
+}
+CADDY_EOF
+
+# デプロイスクリプト
+cat > /opt/tabilog/deploy.sh <<'DEPLOY_EOF'
+${deploy_script}
+DEPLOY_EOF
+chmod 700 /opt/tabilog/deploy.sh

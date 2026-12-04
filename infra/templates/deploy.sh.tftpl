@@ -1,0 +1,48 @@
+#!/bin/bash
+# Tabilog デプロイスクリプト: 最新のDockerイメージを取得して、入れ替える
+# 使い方(サーバー上で): sudo /opt/tabilog/deploy.sh
+set -euo pipefail
+
+REGION="${region}"
+REPO="${repo_url}"
+APP_ENV=/opt/tabilog/app.env
+
+# DBのパスワードは、暗号化して保存したSSMパラメータから読む
+DB_PASSWORD=$(aws ssm get-parameter --region "$REGION" --name "${db_password_param}" \
+  --with-decryption --query Parameter.Value --output text)
+
+# アプリ用の設定ファイル(自分(root)だけが読める)
+umask 077
+cat > "$APP_ENV" <<ENV
+DATABASE_URL=postgresql://${db_user}:$DB_PASSWORD@${db_host}:5432/${db_name}?sslmode=require
+S3_BUCKET=${bucket}
+AWS_REGION=$REGION
+ENV
+
+aws ecr get-login-password --region "$REGION" \
+  | docker login --username AWS --password-stdin "${registry_host}"
+
+docker pull "$REPO:latest"
+docker pull "$REPO:migrate"
+docker network create tabilog >/dev/null 2>&1 || true
+
+echo "== DBのマイグレーション =="
+docker run --rm --env-file "$APP_ENV" "$REPO:migrate"
+
+echo "== アプリを入れ替える =="
+docker rm -f tabilog-app >/dev/null 2>&1 || true
+docker run -d --name tabilog-app --restart unless-stopped \
+  --network tabilog --env-file "$APP_ENV" "$REPO:latest"
+
+echo "== HTTPS(Caddy) =="
+if ! docker ps --format '{{.Names}}' | grep -q '^tabilog-caddy$'; then
+  docker rm -f tabilog-caddy >/dev/null 2>&1 || true
+  docker run -d --name tabilog-caddy --restart unless-stopped --network tabilog \
+    -p 80:80 -p 443:443 -p 443:443/udp \
+    -v /opt/tabilog/Caddyfile:/etc/caddy/Caddyfile:ro \
+    -v tabilog_caddy_data:/data \
+    caddy:2
+fi
+
+docker image prune -f >/dev/null
+docker ps --format 'table {{.Names}}\t{{.Status}}'
