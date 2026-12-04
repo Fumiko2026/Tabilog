@@ -1,4 +1,4 @@
-# インフラ(Terraform)の使い方
+明日の# インフラ(Terraform)の使い方
 
 AWSの構成をコードで管理する。構成の説明は [docs/tech-stack.md](../docs/tech-stack.md) を参照。
 
