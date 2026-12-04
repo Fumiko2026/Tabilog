@@ -1,5 +1,6 @@
 # セキュリティグループ: 「どこからどの通信を通すか」のルール。書いていない通信は、通さない
 
+# 注意: ルールの description には日本語を使えない(AWSの制限)。コメントに日本語で意図を書く
 resource "aws_security_group" "web" {
   name        = "${var.project}-web"
   description = "Web server (HTTP/HTTPS from anywhere)"
@@ -10,7 +11,7 @@ resource "aws_security_group" "web" {
 
 resource "aws_vpc_security_group_ingress_rule" "web_http" {
   security_group_id = aws_security_group.web.id
-  description       = "HTTP (HTTPSへの転送と証明書の取得に使う)"
+  description       = "HTTP (redirect to HTTPS and certificate issuance)"
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80
@@ -29,7 +30,7 @@ resource "aws_vpc_security_group_ingress_rule" "web_https" {
 # SSHのポート(22)は開けない。サーバーへの接続は、AWS Systems Manager経由で行う
 resource "aws_vpc_security_group_egress_rule" "web_all" {
   security_group_id = aws_security_group.web.id
-  description       = "外への通信はすべて許可(Dockerイメージの取得など)"
+  description       = "Allow all outbound traffic (pull images, etc.)"
   ip_protocol       = "-1"
   cidr_ipv4         = "0.0.0.0/0"
 }
@@ -44,7 +45,7 @@ resource "aws_security_group" "db" {
 
 resource "aws_vpc_security_group_ingress_rule" "db_from_web" {
   security_group_id            = aws_security_group.db.id
-  description                  = "Webサーバーからだけ、PostgreSQLに接続できる"
+  description                  = "PostgreSQL from the web server only"
   ip_protocol                  = "tcp"
   from_port                    = 5432
   to_port                      = 5432

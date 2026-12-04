@@ -34,6 +34,9 @@ RUN useradd --system --uid 1001 --user-group nextjs
 COPY --from=build --chown=nextjs:nextjs /app/public ./public
 COPY --from=build --chown=nextjs:nextjs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nextjs /app/.next/static ./.next/static
+# RDS(AWSのDB)の身元を検証するための証明書。本番では、これを使って暗号化接続する
+COPY --chown=nextjs:nextjs certs/rds-global-bundle.pem ./certs/rds-global-bundle.pem
+ENV DATABASE_SSL_CA_PATH=/app/certs/rds-global-bundle.pem
 USER nextjs
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
