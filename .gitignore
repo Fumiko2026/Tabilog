@@ -31,3 +31,6 @@ npm-debug.log*
 
 # Claude Code のローカル設定
 .claude/settings.local.json
+
+# 例外: AWSが公開しているRDSの認証局証明書(秘密ではない)はコミットする
+!app/certs/rds-global-bundle.pem
