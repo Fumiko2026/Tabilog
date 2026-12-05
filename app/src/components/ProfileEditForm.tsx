@@ -129,7 +129,7 @@ export function ProfileEditForm() {
       {formError && <Alert>{formError}</Alert>}
 
       <div>
-        <p className="mb-2 text-sm font-medium text-ink">アイコン画像</p>
+        <p className="mb-2 text-base font-medium text-ink">アイコン画像</p>
         <div className="flex items-center gap-4">
           {preview ? (
             // 選んだ画像のプレビュー(このブラウザの中だけにある画像)
@@ -165,9 +165,9 @@ export function ProfileEditForm() {
             )}
           </div>
         </div>
-        <p className="mt-2 text-xs text-muted">jpeg・png・webp。「保存する」を押すと、変更が反映されます</p>
+        <p className="mt-2 text-[15px] leading-6 text-muted">jpeg・png・webp。「保存する」を押すと、変更が反映されます</p>
         {avatarError && (
-          <p role="alert" className="mt-1 text-sm text-danger-600">
+          <p role="alert" className="mt-1 text-[15px] leading-6 text-danger-600">
             {avatarError}
           </p>
         )}

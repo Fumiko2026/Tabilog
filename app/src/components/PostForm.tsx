@@ -163,7 +163,7 @@ export function PostForm({ post }: { post?: PostView }) {
       {formError && <Alert>{formError}</Alert>}
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium text-ink">旅行の期間</legend>
+        <legend className="mb-1.5 text-base font-medium text-ink">旅行の期間</legend>
         <div className="grid grid-cols-2 gap-3">
           <TextField
             label="開始日"
@@ -187,7 +187,7 @@ export function PostForm({ post }: { post?: PostView }) {
       </fieldset>
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium text-ink">場所</legend>
+        <legend className="mb-1.5 text-base font-medium text-ink">場所</legend>
         {regionsError && <Alert>地方・都道府県の一覧を読み込めませんでした。ページを再読み込みしてください</Alert>}
         <div className="grid grid-cols-2 gap-3">
           <SelectField
@@ -244,7 +244,7 @@ export function PostForm({ post }: { post?: PostView }) {
       />
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium text-ink">
+        <legend className="mb-1.5 text-base font-medium text-ink">
           写真 <span className="font-normal text-muted">(最大{MAX_PHOTOS}枚)</span>
         </legend>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -283,16 +283,16 @@ export function PostForm({ post }: { post?: PostView }) {
           )}
         </ul>
         {photoNotice && (
-          <p role="status" className="mt-2 text-sm text-danger-600">
+          <p role="status" className="mt-2 text-[15px] leading-6 text-danger-600">
             {photoNotice}
           </p>
         )}
         {errors.photoKeys && (
-          <p role="alert" className="mt-2 text-sm text-danger-600">
+          <p role="alert" className="mt-2 text-[15px] leading-6 text-danger-600">
             {errors.photoKeys}
           </p>
         )}
-        <p className="mt-2 text-sm text-muted">スマホの写真は、アップロード前に自動で小さくします。</p>
+        <p className="mt-2 text-[15px] leading-6 text-muted">スマホの写真は、アップロード前に自動で小さくします。</p>
       </fieldset>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

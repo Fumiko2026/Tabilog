@@ -21,7 +21,7 @@ export function TextAreaField({ label, value, maxChars, hint, error, id, classNa
 
   return (
     <div className={className}>
-      <label htmlFor={fieldId} className="mb-1.5 block text-sm font-medium text-ink">
+      <label htmlFor={fieldId} className="mb-1.5 block text-base font-medium text-ink">
         {label}
       </label>
       <textarea
@@ -37,7 +37,7 @@ export function TextAreaField({ label, value, maxChars, hint, error, id, classNa
         }
         {...rest}
       />
-      <div className="mt-1.5 flex items-start justify-between gap-3 text-sm">
+      <div className="mt-1.5 flex items-start justify-between gap-3 text-[15px] leading-6">
         <div>
           {hint && !error && (
             <p id={hintId} className="text-muted">

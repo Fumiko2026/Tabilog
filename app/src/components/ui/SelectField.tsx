@@ -14,7 +14,7 @@ export function SelectField({ label, error, placeholder, id, className = "", chi
 
   return (
     <div className={className}>
-      <label htmlFor={selectId} className="mb-1.5 block text-sm font-medium text-ink">
+      <label htmlFor={selectId} className="mb-1.5 block text-base font-medium text-ink">
         {label}
       </label>
       <select
@@ -35,7 +35,7 @@ export function SelectField({ label, error, placeholder, id, className = "", chi
         {children}
       </select>
       {error && (
-        <p id={errorId} role="alert" className="mt-1.5 text-sm text-danger-600">
+        <p id={errorId} role="alert" className="mt-1.5 text-[15px] leading-6 text-danger-600">
           {error}
         </p>
       )}

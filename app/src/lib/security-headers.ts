@@ -7,8 +7,12 @@ const S3_ORIGIN = "https://*.s3.ap-northeast-1.amazonaws.com";
 // 開発では、ローカルの保存先(RustFS)につなぐ
 const LOCAL_S3_ORIGIN = "http://localhost:*";
 
-export function buildSecurityHeaders({ production }: { production: boolean }): Header[] {
-  const s3 = production ? [S3_ORIGIN] : [S3_ORIGIN, LOCAL_S3_ORIGIN];
+/**
+ * lanHost: 同じWi-Fiのスマホから、開発中のアプリを確認するときの、このPCのアドレス(例: 192.168.3.76)。
+ * 開発のときだけ有効(本番では、渡されても無視する)
+ */
+export function buildSecurityHeaders({ production, lanHost }: { production: boolean; lanHost?: string }): Header[] {
+  const s3 = production ? [S3_ORIGIN] : [S3_ORIGIN, LOCAL_S3_ORIGIN, ...(lanHost ? [`http://${lanHost}:9000`] : [])];
 
   const csp = [
     "default-src 'self'",

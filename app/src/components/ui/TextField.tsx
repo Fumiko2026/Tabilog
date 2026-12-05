@@ -16,7 +16,7 @@ export function TextField({ label, hint, error, id, className = "", ...rest }: P
 
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium text-ink">
+      <label htmlFor={inputId} className="mb-1.5 block text-base font-medium text-ink">
         {label}
       </label>
       <input
@@ -32,12 +32,12 @@ export function TextField({ label, hint, error, id, className = "", ...rest }: P
         {...rest}
       />
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-sm text-muted">
+        <p id={hintId} className="mt-1.5 text-[15px] leading-6 text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="mt-1.5 text-sm text-danger-600">
+        <p id={errorId} role="alert" className="mt-1.5 text-[15px] leading-6 text-danger-600">
           {error}
         </p>
       )}

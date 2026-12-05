@@ -52,4 +52,11 @@ describe("セキュリティヘッダー", () => {
     expect(csp(true)["connect-src"].join(" ")).not.toContain("localhost");
     expect(csp(false)["connect-src"].join(" ")).toContain("http://localhost:*");
   });
+
+  it("同じWi-Fiのスマホで確認するための接続先(LAN)は、開発のときだけ許可できる。本番では無視する", () => {
+    const text = (production: boolean) =>
+      toMap(buildSecurityHeaders({ production, lanHost: "192.168.3.76" })).get("content-security-policy")!;
+    expect(text(false)).toContain("http://192.168.3.76:9000");
+    expect(text(true)).not.toContain("192.168.3.76");
+  });
 });
