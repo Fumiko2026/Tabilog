@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageContainer } from "@/components/PageContainer";
 import { PostForm } from "@/components/PostForm";
 
-export const metadata: Metadata = { title: "旅の思い出を投稿 | Tabilog in Japan" };
+export const metadata: Metadata = { title: "旅の思い出を投稿" };
 
 // ログインが必要なページ。ログインしていなければ、Proxy(src/proxy.ts)が、ログイン画面へ回す
 export default function NewPostPage() {

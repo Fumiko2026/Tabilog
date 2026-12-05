@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { APP_NAME, APP_TAGLINE } from "@/lib/app-info";
 
 /** ログイン・新規登録の画面に共通の枠: イラスト、あいさつ文、カード */
 export function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
@@ -17,8 +18,9 @@ export function AuthShell({ title, children }: { title: string; children: React.
       </div>
 
       <div className="mt-8 text-center">
-        <p className="text-sm tracking-[0.3em] text-gold-600">Tabilog in Japan</p>
-        <h1 className="mt-2 font-serif text-2xl font-semibold leading-snug text-balance text-ink sm:text-3xl">{title}</h1>
+        <p className="font-serif text-lg tracking-[0.2em] text-brand-700">{APP_NAME}</p>
+        <p className="mt-1 text-xs tracking-widest text-gold-600">{APP_TAGLINE}</p>
+        <h1 className="mt-4 font-serif text-2xl font-semibold leading-snug text-balance text-ink sm:text-3xl">{title}</h1>
         <p className="mt-4 text-[15px] leading-8 text-muted">
           あなたの旅のメモリーを、
           <br className="sm:hidden" />

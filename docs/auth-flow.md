@@ -1,4 +1,4 @@
-# Tabilog(仮称)認証フロー
+# TripCard認証フロー
 
 - 版: 第1版(確定)
 - 前提: [要件定義書](requirements.md)(JWT、アクセストークン15分、リフレッシュトークン7日、HttpOnly Cookie)、[DB設計](db-design.md)、[API設計](api-design.md)

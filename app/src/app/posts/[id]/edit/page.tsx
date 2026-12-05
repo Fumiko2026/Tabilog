@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { EditPost } from "@/components/EditPost";
 import { PageContainer } from "@/components/PageContainer";
 
-export const metadata: Metadata = { title: "投稿を編集 | Tabilog in Japan" };
+export const metadata: Metadata = { title: "投稿を編集" };
 
 async function EditContent({ params }: PageProps<"/posts/[id]/edit">) {
   const { id } = await params;

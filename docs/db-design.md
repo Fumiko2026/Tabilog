@@ -1,4 +1,4 @@
-# Tabilog(仮称)DB設計
+# TripCardDB設計
 
 - 版: 第1版(確定)
 - 前提: [要件定義書](requirements.md)、[画面遷移図](screen-flow.md)、[技術スタック](tech-stack.md)

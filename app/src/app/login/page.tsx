@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthShell } from "@/components/AuthShell";
 import { LoginForm } from "@/components/AuthForms";
 
-export const metadata: Metadata = { title: "ログイン | Tabilog in Japan" };
+export const metadata: Metadata = { title: "ログイン" };
 
 export default function LoginPage() {
   return (

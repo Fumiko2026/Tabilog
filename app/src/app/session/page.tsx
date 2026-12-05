@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SessionCheck } from "@/components/SessionCheck";
 
-export const metadata: Metadata = { title: "ログインの確認 | Tabilog in Japan" };
+export const metadata: Metadata = { title: "ログインの確認" };
 
 export default function SessionPage() {
   return (

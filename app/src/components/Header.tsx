@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { APP_NAME, APP_TAGLINE } from "@/lib/app-info";
 import { buttonStyles } from "@/components/ui/Button";
 import { fetchMe, notifyAuthChanged, onAuthChanged, postJson, type PublicUser } from "@/lib/client/auth";
 
@@ -33,9 +34,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
-        <Link href="/" className="flex items-baseline gap-2" aria-label="Tabilog in Japan トップページへ">
-          <span className="font-serif text-2xl font-semibold tracking-wider text-brand-700">Tabilog</span>
-          <span className="text-xs tracking-widest text-gold-600">in Japan</span>
+        <Link href="/" className="flex items-baseline gap-2" aria-label={`${APP_NAME} トップページへ`}>
+          <span className="font-serif text-2xl font-semibold tracking-wider text-brand-700">{APP_NAME}</span>
+          <span className="hidden text-xs tracking-widest text-gold-600 sm:inline">{APP_TAGLINE}</span>
         </Link>
 
         <nav aria-label="アカウント" className="flex items-center gap-2">

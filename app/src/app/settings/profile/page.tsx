@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageContainer } from "@/components/PageContainer";
 import { ProfileEditForm } from "@/components/ProfileEditForm";
 
-export const metadata: Metadata = { title: "プロフィールを編集 | Tabilog in Japan" };
+export const metadata: Metadata = { title: "プロフィールを編集" };
 
 // ログインが必要なページ(Proxyが確認する)
 export default function ProfileSettingsPage() {

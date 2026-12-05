@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Header } from "@/components/Header";
+import { APP_NAME, APP_TAGLINE } from "@/lib/app-info";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Tabilog in Japan",
-  description: "日本の旅行の思い出を共有するアプリ",
+  title: { default: `${APP_NAME} ${APP_TAGLINE}`, template: `%s | ${APP_NAME}` },
+  description: "日本の旅の思い出を、写真とおすすめポイントで共有するアプリ",
 };
 
 export const viewport: Viewport = {
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line py-8 text-center text-xs tracking-wider text-muted">
-          © Tabilog in Japan
+          © {APP_NAME}
         </footer>
       </body>
     </html>

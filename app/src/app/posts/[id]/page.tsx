@@ -10,7 +10,7 @@ import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { AuthorLine, Counts, PlaceAndPeriod } from "@/components/PostMeta";
 import { getPost } from "@/lib/posts/service";
 
-export const metadata: Metadata = { title: "投稿 | Tabilog in Japan" };
+export const metadata: Metadata = { title: "投稿" };
 
 async function PostContent({ params }: PageProps<"/posts/[id]">) {
   await connection(); // 投稿は、リクエストのたびにDBから読む(ビルド時には読まない)

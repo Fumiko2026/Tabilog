@@ -1,4 +1,4 @@
-# Tabilog(仮称)画面遷移図
+# TripCard画面遷移図
 
 - 版: 第1版(ドラフト)
 - 前提: [要件定義書](requirements.md)、手書きスケッチ(`prototype/`)

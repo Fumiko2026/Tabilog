@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PageContainer } from "@/components/PageContainer";
 import { SearchView } from "@/components/SearchView";
 
-export const metadata: Metadata = { title: "さがす | Tabilog in Japan" };
+export const metadata: Metadata = { title: "さがす" };
 
 export default function SearchPage() {
   return (

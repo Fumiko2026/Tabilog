@@ -1,4 +1,4 @@
-# Tabilog 本番用コンテナ(複数段階でビルドして、最終イメージを小さくする)
+# TripCard 本番用コンテナ(複数段階でビルドして、最終イメージを小さくする)
 # 開発(ローカル)と同じNode.jsの大きな版にそろえる
 FROM node:26-bookworm-slim AS base
 WORKDIR /app

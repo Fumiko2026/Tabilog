@@ -1,4 +1,4 @@
-// Tabilog DBスキーマ。設計は docs/db-design.md を参照
+// TripCard DBスキーマ。設計は docs/db-design.md を参照
 
 generator client {
   provider = "prisma-client"
