@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 
 type Variant = "primary" | "secondary" | "ghost";
-type Size = "md" | "sm";
+type Size = "md" | "sm" | "compact";
 
 /** ボタンの見た目。<button> にも、<Link> にも、同じ見た目を使えるよう、クラス名だけを返す関数にしてある */
 export function buttonStyles(variant: Variant = "primary", size: Size = "md"): string {
@@ -10,7 +10,8 @@ export function buttonStyles(variant: Variant = "primary", size: Size = "md"): s
     "disabled:cursor-not-allowed disabled:opacity-60";
   const sizes = {
     md: "min-h-12 px-7 text-base", // タッチしやすい高さ(48px)
-    sm: "min-h-10 px-5 text-sm",
+    sm: "min-h-10 px-5 text-sm whitespace-nowrap",
+    compact: "min-h-10 px-3.5 text-sm whitespace-nowrap sm:px-5", // 狭い画面のヘッダー用(ボタンが折り返さないように)
   };
   const variants = {
     primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800",

@@ -35,11 +35,11 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
         <Link href="/" className="flex items-baseline gap-2" aria-label={`${APP_NAME} トップページへ`}>
-          <span className="font-serif text-2xl font-semibold tracking-wider text-brand-700">{APP_NAME}</span>
+          <span className="font-serif text-xl font-semibold tracking-wider text-brand-700 min-[400px]:text-2xl">{APP_NAME}</span>
           <span className="hidden text-xs tracking-widest text-gold-600 sm:inline">{APP_TAGLINE}</span>
         </Link>
 
-        <nav aria-label="アカウント" className="flex items-center gap-2">
+        <nav aria-label="アカウント" className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/search"
             aria-label="さがす"
@@ -53,10 +53,10 @@ export function Header() {
           {user === undefined && <span aria-hidden className="h-10 w-24" />}
           {user === null && (
             <>
-              <Link href="/login" className={buttonStyles("ghost", "sm")}>
+              <Link href="/login" className={buttonStyles("ghost", "compact")}>
                 ログイン
               </Link>
-              <Link href="/register" className={buttonStyles("primary", "sm")}>
+              <Link href="/register" className={buttonStyles("primary", "compact")}>
                 新規登録
               </Link>
             </>

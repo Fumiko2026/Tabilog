@@ -5,6 +5,7 @@ import { buildSecurityHeaders } from "./src/lib/security-headers";
 const lanHost = process.env.DEV_LAN_HOST || undefined;
 
 const nextConfig: NextConfig = {
+  devIndicators: false, // 開発中に出る「N」のバッジを出さない(スマホ確認・デモ動画の撮影で邪魔になる)
   allowedDevOrigins: lanHost ? [lanHost] : [],
   /* config options here */
   cacheComponents: true,

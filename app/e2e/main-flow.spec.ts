@@ -80,3 +80,22 @@ test("セキュリティヘッダーが付き、CSPに違反する読み込み�
   await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
   expect(violations).toEqual([]);
 });
+
+test("スマホの狭い画面(360px)でも、未ログインのヘッダーのボタンが折り返さず、横にはみ出さない", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  for (const name of ["ログイン", "新規登録"]) {
+    // 文字が何行に分かれているか(折り返すと、2行以上になる)
+    const lines = await page
+      .getByRole("banner")
+      .getByRole("link", { name, exact: true })
+      .evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getClientRects().length;
+      });
+    expect(lines, `${name} が1行に収まっている`).toBe(1);
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
