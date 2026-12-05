@@ -34,3 +34,6 @@ npm-debug.log*
 
 # 例外: AWSが公開しているRDSの認証局証明書(秘密ではない)はコミットする
 !app/certs/rds-global-bundle.pem
+
+# デモ動画の撮影に使う個人の写真(公開しない)
+docs/demo-photos/
