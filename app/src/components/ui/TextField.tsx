@@ -25,7 +25,7 @@ export function TextField({ label, hint, error, id, className = "", ...rest }: P
         aria-describedby={describedBy}
         // 文字サイズは16px以上にする(iPhoneで、入力時に画面が勝手に拡大されるのを防ぐ)
         className={
-          "block min-h-12 w-full rounded-xl border bg-surface px-4 text-base text-ink " +
+          "block min-h-14 w-full rounded-xl border bg-surface px-4 text-lg text-ink " +
           "placeholder:text-muted/70 focus:border-brand-600 " +
           (error ? "border-danger-600" : "border-field")
         }

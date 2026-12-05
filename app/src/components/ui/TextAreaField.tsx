@@ -31,7 +31,7 @@ export function TextAreaField({ label, value, maxChars, hint, error, id, classNa
         aria-invalid={error || over ? true : undefined}
         aria-describedby={describedBy}
         className={
-          "block w-full resize-y rounded-xl border bg-surface px-4 py-3 text-base leading-7 text-ink " +
+          "block w-full resize-y rounded-xl border bg-surface px-4 py-3 text-lg leading-8 text-ink " +
           "placeholder:text-muted/70 focus:border-brand-600 " +
           (error || over ? "border-danger-600" : "border-field")
         }

@@ -22,7 +22,7 @@ export function SelectField({ label, error, placeholder, id, className = "", chi
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         className={
-          "block min-h-12 w-full rounded-xl border bg-surface px-4 text-base text-ink focus:border-brand-600 " +
+          "block min-h-14 w-full rounded-xl border bg-surface px-4 text-lg text-ink focus:border-brand-600 " +
           (error ? "border-danger-600" : "border-field")
         }
         {...rest}

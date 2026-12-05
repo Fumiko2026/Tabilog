@@ -164,7 +164,7 @@ export function PostForm({ post }: { post?: PostView }) {
 
       <fieldset>
         <legend className="mb-1.5 text-base font-medium text-ink">旅行の期間</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField
             label="開始日"
             type="date"
@@ -189,7 +189,7 @@ export function PostForm({ post }: { post?: PostView }) {
       <fieldset>
         <legend className="mb-1.5 text-base font-medium text-ink">場所</legend>
         {regionsError && <Alert>地方・都道府県の一覧を読み込めませんでした。ページを再読み込みしてください</Alert>}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField
             label="地方"
             value={regionId}
