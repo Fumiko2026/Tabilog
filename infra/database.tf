@@ -13,6 +13,29 @@ resource "aws_ssm_parameter" "db_password" {
   value = random_password.db.result
 }
 
+# ログイン用トークンの署名の鍵(アクセス用とリフレッシュ用で別々)。Terraformが自動で作り、SSMに暗号化して保存する
+resource "random_password" "jwt_access" {
+  length  = 64
+  special = false
+}
+
+resource "random_password" "jwt_refresh" {
+  length  = 64
+  special = false
+}
+
+resource "aws_ssm_parameter" "jwt_access_secret" {
+  name  = "/${var.project}/jwt/access-secret"
+  type  = "SecureString"
+  value = random_password.jwt_access.result
+}
+
+resource "aws_ssm_parameter" "jwt_refresh_secret" {
+  name  = "/${var.project}/jwt/refresh-secret"
+  type  = "SecureString"
+  value = random_password.jwt_refresh.result
+}
+
 resource "aws_db_subnet_group" "main" {
   name       = "${var.project}-db"
   subnet_ids = aws_subnet.private[*].id

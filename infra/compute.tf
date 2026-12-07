@@ -22,6 +22,9 @@ locals {
     repo_url          = aws_ecr_repository.app.repository_url
     registry_host     = split("/", aws_ecr_repository.app.repository_url)[0]
     db_password_param = aws_ssm_parameter.db_password.name
+    jwt_access_param  = aws_ssm_parameter.jwt_access_secret.name
+    jwt_refresh_param = aws_ssm_parameter.jwt_refresh_secret.name
+    site_origin       = "https://${local.site_host}"
     db_user           = aws_db_instance.main.username
     db_host           = aws_db_instance.main.address
     db_name           = aws_db_instance.main.db_name
