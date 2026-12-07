@@ -81,18 +81,18 @@ await beat(page, 800);
 await page.getByLabel("開始日").fill("2026-12-01");
 await page.getByLabel("終了日").fill("2026-12-02");
 await beat(page, 500);
-await page.getByLabel("地方").selectOption({ label: "九州・沖縄" });
-await page.getByLabel("都道府県").selectOption({ label: "熊本県" });
+await page.getByLabel("地方").selectOption({ label: "中部" });
+await page.getByLabel("都道府県").selectOption({ label: "静岡県" });
 await beat(page, 500);
-await page.getByLabel("行った場所").pressSequentially("熊本の街角のくまモン", { delay: 90 });
-await page.getByLabel("おすすめポイント").pressSequentially("街歩きの途中で、サンタ姿のくまモンに出会いました。冬の熊本はあたたかい気持ちになれます。", { delay: 45 });
-await page.locator('input[type="file"]').setInputFiles(photo("image0.jpeg"));
+await page.getByLabel("行った場所").pressSequentially("新幹線の窓から見た富士山", { delay: 90 });
+await page.getByLabel("おすすめポイント").pressSequentially("雲のあいだから、雪をかぶった富士山が見えました。冬の澄んだ空気の日は、車窓の景色もおすすめです。", { delay: 45 });
+await page.locator('input[type="file"]').setInputFiles(photo("Mtfuji.jpeg"));
 await page.getByRole("img", { name: "選んだ写真 1" }).waitFor();
 await page.getByRole("img", { name: "選んだ写真 1" }).scrollIntoViewIfNeeded();
 await beat(page, 1400);
 await page.getByRole("button", { name: "投稿する" }).click();
 await page.waitForURL(/\/posts\/[0-9a-f-]{36}$/);
-await page.getByRole("heading", { name: "熊本の街角のくまモン" }).waitFor();
+await page.getByRole("heading", { name: "新幹線の窓から見た富士山" }).waitFor();
 await beat(page, 2200);
 
 // 5. さがす
