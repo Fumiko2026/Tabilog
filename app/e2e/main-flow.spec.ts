@@ -99,3 +99,11 @@ test("スマホの狭い画面(360px)でも、未ログインのヘッダーの�
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("存在しないアドレスでは、404の案内画面が出て、トップへ戻れる", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "ページが見つかりませんでした" })).toBeVisible();
+  await page.getByRole("link", { name: "タイムラインへ戻る" }).click();
+  await expect(page.getByRole("heading", { name: "タイムライン" })).toBeVisible();
+});
