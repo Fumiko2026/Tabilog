@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| 公開URL | https://3-113-69-110.sslip.io (AWS 東京リージョン。IPアドレスから作る無料の名前を使用) |
+| 公開URL | 課題の確認後に停止しました(AWS 東京リージョンで公開していました。再構築は infra/ の Terraform で可能) |
 | デモ | 下の GIF / [動画(webm)](docs/demo/tripcard-demo.webm) |
 | 設計書 | [docs/](docs/) |
 
